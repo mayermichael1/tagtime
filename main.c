@@ -132,13 +132,16 @@ main(u32 argc, u8** argv)
         {
             if(!cli_contains(args, 't') && !cli_contains(args, 'n'))
             {
-                stdout_write_cstring("List of available tags: \n");
-                for(u32 i=0; i<data.header.tag_count; ++i)
+                struct mem_arena temp = {};
+                MEM_ARENA_SCOPE(&scratch, &temp)
                 {
-                    struct mem_arena temp = {};
-                    MEM_ARENA_SCOPE(&scratch, &temp)
+                    stdout_write_cstring("List of available tags: \n");
+                    struct tag_array all_tags = {data.header.tag_count, data.data.tags};
+                    all_tags = tag_array_sort_by_last_used(all_tags, data, &temp);
+
+                    for(u32 i=0; i<all_tags.count; ++i)
                     {
-                        stdout_write_formatted(" - %s\n", data.data.tags[i]);
+                        stdout_write_formatted(" - %s\n", all_tags.tags[i]);
                     }
                 }
             }

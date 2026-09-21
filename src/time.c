@@ -584,4 +584,63 @@ month_bounds(u64 timestamp)
     return month_bounds_offset(timestamp, 0);
 }
 
+//TODO: implement as hash map currently searching through array each time
+b8
+tag_array_contains_tag(struct tag_array arr, struct string tag)
+{
+    b8 found = false;
+    for(u32 i = 0; i < arr.count && !found; ++i)
+    {
+        if(string_compare(arr.tags[i], tag) == 0)
+        {
+            found = true;
+        }
+    }
+    return(found);
+}
+
+//TODO: implement as hash map 
+void
+tag_array_insert_tag_if_not_exists(struct tag_array *arr, struct string tag, u32 capacity)
+{
+    b8 exists = tag_array_contains_tag(*arr, tag);
+
+    if(!exists && arr->count < capacity)
+    {
+        arr->tags[arr->count] = tag;
+        arr->count++;
+    }
+}
+
+struct tag_array
+tag_array_sort_by_last_used(struct tag_array arr, struct time_data data, struct mem_arena *mem)
+{
+    struct  tag_array sorted = {};
+    sorted.tags = MEM_ARENA_PUSH_ARRAY(mem, struct string, arr.count);
+    //NOTE: sorted.count will be set when inserting
+
+    for(u32 i = 0; i < data.header.link_count && arr.count != sorted.count; ++i)
+    {
+        struct tag_entry_link link = data.data.links[data.header.link_count - 1 - i];
+        struct string tag = data.data.tags[link.tag_id-1];
+        if(tag_array_contains_tag(arr, tag))
+        {
+            tag_array_insert_tag_if_not_exists(&sorted, tag, arr.count);
+        }
+    }
+
+    // append all tags that were never used before
+    for(u32 i = 0; i < arr.count; ++i)
+    {
+        struct string tag = arr.tags[i];
+        if(!tag_array_contains_tag(sorted, tag))
+        {
+             tag_array_insert_tag_if_not_exists(&sorted, tag, arr.count);
+        }
+    }
+
+    ASSERT(arr.count == sorted.count);
+
+    return(sorted);
+}
 
