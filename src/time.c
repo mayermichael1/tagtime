@@ -285,6 +285,7 @@ get_entries_linked_to_tags(struct time_data data, struct tag_array tags, struct 
 
     for(u32 i=0; i<tags.count; ++i) 
     {
+        //TODO: use new MEM_ARENA_SCOPE
         struct mem_arena loop_local_mem = *memory;
         u64 tag_id = tags.ids[i];
         struct u64_array entries_for_tag = entries_linked_to_tag(data, tag_id, &loop_local_mem); 
@@ -642,5 +643,68 @@ tag_array_sort_by_last_used(struct tag_array arr, struct time_data data, struct 
     ASSERT(arr.count == sorted.count);
 
     return(sorted);
+}
+
+struct u64_array
+tag_ids_linked_to_entry(u64 entry_id, struct time_data data, struct mem_arena *mem)
+{
+    struct u64_array linked_tags = {};
+    linked_tags.data = MEM_ARENA_PUSH_ARRAY(mem, u64, data.header.tag_count);
+
+    for(u32 i = 0; i < data.header.link_count; ++i)
+    {
+        struct tag_entry_link link = data.data.links[i];
+        if(link.entry_id == entry_id)
+        {
+            linked_tags.data[linked_tags.count++] = link.tag_id;
+        }
+    }
+
+    return(linked_tags);
+}
+
+// this function should return all tags that are related to an array excluding 
+// the tags already specified in the query
+struct tag_array
+tag_array_additional_tags_to_entries_not_in_tag_array(struct u64_array entries, struct tag_array queried_tags, struct time_data data, struct mem_arena *mem)
+{
+    struct tag_array tags = {}; 
+    tags.tags = MEM_ARENA_PUSH_ARRAY(mem, struct string, data.header.tag_count);
+
+    struct mem_arena local_mem = {};
+    MEM_ARENA_SCOPE(mem,&local_mem)
+    {
+        struct u64_array tag_ids = {};
+        tag_ids.data = MEM_ARENA_PUSH_ARRAY(&local_mem, u64, data.header.tag_count); // reserve for maximum
+
+        // create an array containing all linked tags only once
+        for(u32 i = 0; i < entries.count; ++i) 
+        {
+            struct mem_arena loop_local_mem = {};
+            MEM_ARENA_SCOPE(&local_mem, &loop_local_mem)
+            {
+                struct u64_array linked_tags = tag_ids_linked_to_entry(entries.data[i], data, &loop_local_mem);
+                for(u32 u = 0; u < linked_tags.count; ++u)
+                {
+                    u64 tag_id = linked_tags.data[u];
+                    struct string tag = data.data.tags[tag_id - 1];
+                    if(!u64_array_contains(tag_ids, tag_id) && !tag_array_contains_tag(queried_tags, tag))
+                    {
+                        tag_ids.data[tag_ids.count++] = tag_id;
+                    }
+                }
+            }
+        }
+
+        for(u32 i = 0; i < tag_ids.count; ++i)
+        {
+            u64 tag_id = tag_ids.data[i];
+            tags.tags[tags.count++] = data.data.tags[tag_id-1];
+        }
+
+        ASSERT(tag_ids.count == tags.count);
+    }
+
+    return(tags);
 }
 

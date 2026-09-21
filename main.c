@@ -161,6 +161,8 @@ main(u32 argc, u8** argv)
                         //TODO: basically the same happens in the -n options 
                         //      maybe pull out this code in some way 
                         struct u64_array linked_entries = get_entries_linked_to_tags(data, tags, &temp);
+                        struct tag_array additional_tags = tag_array_additional_tags_to_entries_not_in_tag_array(linked_entries, tags, data, &temp); //NOTE: memory leak 
+                        additional_tags = tag_array_sort_by_last_used(additional_tags, data, &temp);
 
                         u64 sum_minutes = 0;
 
@@ -179,6 +181,16 @@ main(u32 argc, u8** argv)
                         }
 
 
+                        if(additional_tags.count > 0)
+                        {
+                            stdout_write_formatted("Further related tags: ");
+                            for(u32 i = 0; i < additional_tags.count; ++i)
+                            {
+                                stdout_write_formatted("%s ", additional_tags.tags[i]);
+                            }
+                            stdout_write_formatted("\n");
+                        }
+                        
                         for(u32 i=0; i<linked_entries.count; ++i)
                         {
                             u64 entry_id = linked_entries.data[i];

@@ -105,4 +105,18 @@ intersect_arrays(struct u64_array *a, struct u64_array b)
     *a = intersect;
 }
 
+b8
+u64_array_contains(struct u64_array arr, u64 value)
+{
+    b8 found = false;
+    for(u32 i = 0; i < arr.count && !found; ++i)
+    {
+        if(arr.data[i] == value)
+        {
+            found = true;
+        }
+    }
+    return(found);
+}
+
 #endif
