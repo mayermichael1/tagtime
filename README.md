@@ -25,9 +25,14 @@ Tasks can be tagged with various tags so they can be queried by them later.
 
 ### General
 
+- [ ] time.c API is very bad
+- [ ] time.c inner workings are very bad. Knowledge is required when working
+      with data structure. Implement some Abstractions to make statistics easier.
+- [ ] potentially rewrite the save format to support alternative "array" memory
+      layout
 - [ ] bug in cli parser, does not stop upon - in multiple arguments. Intentional?
-- [ ] further related tags when querying entries
-- [ ] sort tags by last used, etc...
+- [x] further related tags when querying entries
+- [x] sort tags by last used, etc...
 
 
 ## Features

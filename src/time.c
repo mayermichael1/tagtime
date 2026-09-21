@@ -665,6 +665,7 @@ tag_ids_linked_to_entry(u64 entry_id, struct time_data data, struct mem_arena *m
 
 // this function should return all tags that are related to an array excluding 
 // the tags already specified in the query
+//TODO: very bad and inefficient. Works, however Do better. 
 struct tag_array
 tag_array_additional_tags_to_entries_not_in_tag_array(struct u64_array entries, struct tag_array queried_tags, struct time_data data, struct mem_arena *mem)
 {
