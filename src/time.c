@@ -493,12 +493,24 @@ seconds_to_timestamp(u64 seconds_since_epoch)
     stamp.hour = minutes_current_day / 60;
 
     // year month day
-    stamp.year = EPOCHYEAR + days_since_epoch / YEARDAYS; // NOTE: this should work until leap days result in an addiontal year
-
-    u32 days_current_year = days_since_epoch % YEARDAYS;
-    u32 leap_days = number_of_leap_years(stamp.year) - number_of_leap_years(EPOCHYEAR);
-    days_current_year -= leap_days;
-
+    //TODO: find a better way to determine the current year
+    u64 days = days_since_epoch;
+    u64 days_current_year = 0;
+    stamp.year = EPOCHYEAR;
+    while(days > 0)
+    {
+        u64 days_in_year = YEARDAYS + (is_leap_year(stamp.year) ? 1 : 0);
+        if(days >= days_in_year)
+        {
+            ++stamp.year;
+            days -= days_in_year;
+        }
+        else
+        {
+            days_current_year = days;
+            days = 0;
+        }
+    }
     // determine month and day
 
     //MONTH_DAY_BORDER is the day at which the current month is over
